@@ -9,13 +9,25 @@ interface PostCardProps {
   viewMode: "list" | "grid";
 }
 
+const extractImage = (item) => {
+  // Case 1: The feed actually has a thumbnail
+  if (item.thumbnail && item.thumbnail.length > 0) return item.thumbnail;
+
+  // Case 2: We have to hunt for the <img src=""> inside the content
+  const doc = new DOMParser().parseFromString(item.description, "text/html");
+  const img = doc.querySelector("img");
+
+  // Case 3: Return found image or a placeholder
+  return img ? img.src : "https://picsum.photos/800/600?grayscale&random=1";
+};
+
 export const PostCard: React.FC<PostCardProps> = ({
   item,
   onClick,
   viewMode,
 }) => {
   // Extract first image from content if thumbnail is missing or generic
-  const imageSrc = item.thumbnail || "https://picsum.photos/800/600";
+  const imageSrc = extractImage(item);
 
   // Simple cleanup for description
   const previewText =
